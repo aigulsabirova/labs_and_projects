@@ -12,6 +12,8 @@ def _validate_n(n: int) -> None:
 
 def random_series(n: int, low: float = -100.0, high: float = 100.0, seed: Optional[int] = None) -> List[float]:
     _validate_n(n)
+    if low >= high:
+        raise ValueError(f"low должно быть меньше high (получено: {low} >= {high})")
     rng = random.Random(seed)
     return [rng.uniform(low, high) for _ in range(n)]
 

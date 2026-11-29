@@ -65,3 +65,12 @@ def benchmark_moving_average(data: Sequence[float], window: int, repeats: int = 
     t_deque = (time.perf_counter() - t0) / repeats
 
     return {"list": t_list, "deque": t_deque}
+
+def centered_moving_average(data: Sequence[float], window: int) -> List[float]:
+    if not data:
+        raise ValueError("Ряд пуст")
+    _check_window(window, len(data))
+    if window % 2 == 0:
+        raise ValueError(f"Центрированное МА требует нечётного window")
+    half = window // 2
+    return [sum(data[i-half:i+half+1]) / window for i in range(half, len(data) - half)]
