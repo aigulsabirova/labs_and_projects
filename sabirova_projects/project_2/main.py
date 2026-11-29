@@ -5,19 +5,20 @@ from typing import List, Optional
 from num_series import (
     v3_series, summarize, max_min_info,
     simple_moving_average, simple_moving_average_naive, exponential_moving_average,
+    benchmark_moving_average,
     save_series_json, load_series_auto
 )
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Вариант 3")
-    parser.add_argument("--n", type=int, default=10, help="количество точек")
-    parser.add_argument("--window", type=int, default=3, help="размер окна (k)")
+    parser = argparse.ArgumentParser(description="Вариант 3 - Лаба 5.1")
+    parser.add_argument("--n", type=int, default=1000, help="количество точек")
+    parser.add_argument("--window", type=int, default=10, help="размер окна (k)")
     parser.add_argument("--alpha", type=float, default=0.3, help="коэффициент EMA")
     parser.add_argument("--seed", type=int, default=42, help="зерно ГПСЧ")
-
-    parser.add_argument("--load", metavar="PATH", help="загрузить ряд из файла (.json/.txt/.csv)")
-    parser.add_argument("--save", metavar="PATH", help="сохранить сгенерированный ряд в JSON")
+    parser.add_argument("--load", metavar="PATH", help="загрузить ряд из файла")
+    parser.add_argument("--save", metavar="PATH", help="сохранить ряд в JSON")
     parser.add_argument("--export", metavar="FILE", help="экспорт в CSV")
+    parser.add_argument("--benchmark", action="store_true", help="замерить время выполнения SMA (list vs deque)")
     return parser
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -84,6 +85,18 @@ def main(argv: Optional[List[str]] = None) -> int:
         except OSError as err:
             print(f"Ошибка экспорта CSV: {err}", file=sys.stderr)
 
+    if args.benchmark:
+        print("-" * 60)
+        print("Замер времени выполнения SMA (среднее за 1000 повторов):")
+        try:
+            timings = benchmark_moving_average(data, args.window, repeats=1000)
+            print(f"  list  : {timings['list']:.8f} c")
+            print(f"  deque : {timings['deque']:.8f} c")
+            if timings['deque'] > 0:
+                print(f"  отношение (list/deque): {timings['list']/timings['deque']:.2f}")
+        except ValueError as err:
+            print(f"Ошибка бенчмарка: {err}", file=sys.stderr)
+        print("=" * 60)
     return 0
 
 if __name__ == "__main__":
